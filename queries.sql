@@ -130,6 +130,19 @@ $$
 		(album_id, performer_id);
 $$;
 
+CREATE PROCEDURE add_band_members(performer_id integer, musician_id integer, role varchar)
+LANGUAGE SQL
+AS
+$$
+	INSERT INTO bands (performer_id, musician_id, role)
+	VALUES
+		(performer_id, musician_id, role);
+$$;
+
+CALL add_band_members(2, 1, 'Vocals');
+
+SELECT * FROM bands;
+
 CALL add_album_to_performer(2, 1);
 
 
@@ -155,6 +168,7 @@ SELECT * FROM label_collection;
 
 SELECT * FROM album;
 SELECT * FROM publisher;
+SELECT * FROM roles;
 
 
 CALL link_composition_album(15, 1);
