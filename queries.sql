@@ -112,7 +112,50 @@ $$
 		(comp_id, album_id);
 $$;
 
+CREATE PROCEDURE add_album_to_label(album_id integer, label_name varchar)
+LANGUAGE SQL
+AS
+$$
+	INSERT INTO label_collection (album_id, label_name)
+	VALUES 
+		(album_id, label_name);
+$$;
+
+CREATE PROCEDURE add_album_to_performer(album_id integer, performer_id integer)
+LANGUAGE SQL
+AS
+$$
+	INSERT INTO discography (album_id, performer_id)
+	VALUES 
+		(album_id, performer_id);
+$$;
+
+CALL add_album_to_performer(2, 1);
+
+
+SELECT * FROM discography;
+
+
+
+SELECT * 
+FROM discography
+INNER JOIN album USING (album_id)
+	INNER JOIN performer USING (performer_id);
+
+	
+
+SELECT * FROM performer;
+
 SELECT * FROM album;
+
+CALL add_album_to_label(2, 'MIET RECORDS');
+
+SELECT * FROM label_collection;
+
+
+SELECT * FROM album;
+SELECT * FROM publisher;
+
 
 CALL link_composition_album(15, 1);
 
