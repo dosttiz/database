@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+CAUTION: Do not modify this file unless you know what you are doing.
+ Unexpected results may occur if the code is changed deliberately.
+-->
+<dbmodel pgmodeler-ver="1.2.0-beta1" use-changelog="false" max-obj-count="14"
+	 gen-disabled-objs-code="false" show-sys-schemas-rects="true"
+	 last-position="0,14" last-zoom="0.55" scene-rect="0,-7,1570.8,1201.12"
+	 default-schema="public" default-owner="postgres"
+	 layers="Default layer"
+	 active-layers="0"
+	 layer-name-colors="#000000"
+	 layer-rect-colors="#b4b4b4"
+	 show-layer-names="false" show-layer-rects="false">
+<database name="music_catalogue" encoding="UTF8" lc-collate="en_US.UTF-8" lc-ctype="en_US.UTF-8" is-template="false" allow-conns="true">
+	<role name="postgres"/>
+	<tablespace name="pg_default"/>
+</database>
+
+<schema name="public" layers="0" rect-visible="true" fill-color="#e1e1e1" name-color="#000000" sql-disabled="true">
+</schema>
+
+<schema name="music" layers="0" rect-visible="true" fill-color="#bfb362" name-color="#000000">
+	<role name="postgres"/>
+</schema>
+
+<table name="composition" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="220" y="100"/>
+	<column name="id_composition" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="title" not-null="true">
+		<type name="varchar" length="120"/>
+	</column>
+	<column name="mean_rating">
+		<type name="decimal" length="10" precision="2"/>
+	</column>
+	<column name="listen_link">
+		<type name="varchar" length="120"/>
+	</column>
+	<constraint name="composition_pk" type="pk-constr" table="public.composition">
+		<columns names="id_composition" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="rating" layers="0" collapse-mode="2" max-obj-count="6" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="200" y="320"/>
+	<column name="rating_number" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="mark" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="author" not-null="true">
+		<type name="varchar" length="80"/>
+	</column>
+	<column name="comment">
+		<type name="varchar" length="300"/>
+	</column>
+	<column name="composition_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="mark_constr" type="ck-constr" table="public.rating">
+			<expression> <![CDATA[mark > 0 AND mark < 5 ]]> </expression>
+	</constraint>
+	<constraint name="rating_pk" type="pk-constr" table="public.rating">
+		<columns names="rating_number" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="genre_distributions" layers="0" collapse-mode="2" max-obj-count="2" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="920" y="140"/>
+	<column name="composition_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="name_genre" not-null="true">
+		<type name="varchar" length="80"/>
+	</column>
+	<constraint name="genre_distributions_pk" type="pk-constr" table="public.genre_distributions">
+		<columns names="composition_id,name_genre" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="album" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1040" y="500"/>
+	<column name="album_id" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="name" not-null="true">
+		<type name="varchar" length="80"/>
+	</column>
+	<column name="release_year">
+		<type name="smallint" length="0"/>
+	</column>
+	<column name="release_country">
+		<type name="varchar" length="80"/>
+	</column>
+	<constraint name="album_pk" type="pk-constr" table="public.album">
+		<columns names="album_id" ref-type="src-columns"/>
+	</constraint>
+	<constraint name="year_check" type="ck-constr" table="public.album">
+			<expression> <![CDATA[year > 0]]> </expression>
+	</constraint>
+</table>
+
+<table name="performer" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="240" y="740"/>
+	<column name="performer_id" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="name" not-null="true">
+		<type name="varchar" length="80"/>
+	</column>
+	<column name="start_date">
+		<type name="date" length="0"/>
+	</column>
+	<column name="end_date">
+		<type name="date" length="0"/>
+	</column>
+	<constraint name="performer_pk" type="pk-constr" table="public.performer">
+		<columns names="performer_id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="musicians" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1060" y="960"/>
+	<column name="musician_id" not-null="true">
+		<type name="serial" length="0"/>
+	</column>
+	<column name="country">
+		<type name="varchar" length="80"/>
+	</column>
+	<column name="first_name">
+		<type name="varchar" length="80"/>
+	</column>
+	<column name="last_name">
+		<type name="varchar" length="80"/>
+	</column>
+	<constraint name="musicians_pk" type="pk-constr" table="public.musicians">
+		<columns names="musician_id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="roles" layers="0" collapse-mode="2" max-obj-count="1" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="220" y="1060"/>
+	<column name="role" not-null="true">
+		<type name="varchar" length="80"/>
+	</column>
+	<constraint name="roles_pk" type="pk-constr" table="public.roles">
+		<columns names="role" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="publisher" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="220" y="560"/>
+	<column name="publisher_name" not-null="true">
+		<type name="varchar" length="80"/>
+	</column>
+	<column name="country">
+		<type name="varchar" length="80"/>
+	</column>
+	<column name="independent">
+		<type name="bool" length="0"/>
+	</column>
+	<column name="email">
+		<type name="varchar" length="0"/>
+	</column>
+	<constraint name="publisher_pk" type="pk-constr" table="public.publisher">
+		<columns names="publisher_name" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="contents" layers="0" collapse-mode="2" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="620" y="320"/>
+	<column name="composition_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="album_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="contents_pk" type="pk-constr" table="public.contents">
+		<columns names="composition_id,album_id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="label_collection" layers="0" collapse-mode="2" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="660" y="540"/>
+	<column name="album_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="label_name" not-null="true">
+		<type name="varchar" length="80"/>
+	</column>
+	<constraint name="label_collection_pk" type="pk-constr" table="public.label_collection">
+		<columns names="album_id,label_name" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="discography" layers="0" collapse-mode="2" max-obj-count="3" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="1040" y="740"/>
+	<column name="album_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="performer_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<constraint name="discography_pk" type="pk-constr" table="public.discography">
+		<columns names="album_id,performer_id" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<table name="bands" layers="0" collapse-mode="2" max-obj-count="4" z-value="0">
+	<schema name="public"/>
+	<role name="postgres"/>
+	<position x="620" y="940"/>
+	<column name="performer_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="musician_id" not-null="true">
+		<type name="integer" length="0"/>
+	</column>
+	<column name="role" not-null="true">
+		<type name="varchar" length="80"/>
+	</column>
+	<constraint name="bands_pk" type="pk-constr" table="public.bands">
+		<columns names="performer_id,musician_id,role" ref-type="src-columns"/>
+	</constraint>
+</table>
+
+<constraint name="composition_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.composition" table="public.rating">
+	<columns names="composition_id" ref-type="src-columns"/>
+	<columns names="id_composition" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="comp_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="CASCADE" del-action="CASCADE" ref-table="public.composition" table="public.genre_distributions">
+	<columns names="composition_id" ref-type="src-columns"/>
+	<columns names="id_composition" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="composition_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.composition" table="public.contents">
+	<columns names="composition_id" ref-type="src-columns"/>
+	<columns names="id_composition" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="album_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.album" table="public.contents">
+	<columns names="album_id" ref-type="src-columns"/>
+	<columns names="album_id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="album_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.album" table="public.label_collection">
+	<columns names="album_id" ref-type="src-columns"/>
+	<columns names="album_id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="label_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.publisher" table="public.label_collection">
+	<columns names="label_name" ref-type="src-columns"/>
+	<columns names="publisher_name" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="album_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.album" table="public.discography">
+	<columns names="album_id" ref-type="src-columns"/>
+	<columns names="album_id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="performer_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.performer" table="public.discography">
+	<columns names="performer_id" ref-type="src-columns"/>
+	<columns names="performer_id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="performer_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.performer" table="public.bands">
+	<columns names="performer_id" ref-type="src-columns"/>
+	<columns names="performer_id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="musician_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.musicians" table="public.bands">
+	<columns names="musician_id" ref-type="src-columns"/>
+	<columns names="musician_id" ref-type="dst-columns"/>
+</constraint>
+
+<constraint name="role_fk" type="fk-constr" comparison-type="MATCH SIMPLE"
+	 upd-action="NO ACTION" del-action="NO ACTION" ref-table="public.roles" table="public.bands">
+	<columns names="role" ref-type="src-columns"/>
+	<columns names="role" ref-type="dst-columns"/>
+</constraint>
+
+<relationship name="rel_genre_distributions_composition" type="relfk" layers="0"
+	 src-table="public.genre_distributions"
+	 dst-table="public.composition" reference-fk="comp_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="0" y="0"/>
+	</label>
+</relationship>
+
+<relationship name="rel_contents_composition" type="relfk" layers="0"
+	 src-table="public.contents"
+	 dst-table="public.composition" reference-fk="composition_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="169.623" y="-14.853"/>
+	</label>
+</relationship>
+
+<relationship name="rel_contents_album" type="relfk" layers="0"
+	 src-table="public.contents"
+	 dst-table="public.album" reference-fk="album_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="80.5686" y="-36.0612"/>
+	</label>
+</relationship>
+
+<relationship name="rel_label_collection_album" type="relfk" layers="0"
+	 src-table="public.label_collection"
+	 dst-table="public.album" reference-fk="album_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="0" y="0"/>
+	</label>
+</relationship>
+
+<relationship name="rel_label_collection_publisher" type="relfk" layers="0"
+	 src-table="public.label_collection"
+	 dst-table="public.publisher" reference-fk="label_fk"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_rating_composition" type="relfk" layers="0"
+	 src-table="public.rating"
+	 dst-table="public.composition" reference-fk="composition_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="-93.9601" y="-14.853"/>
+	</label>
+</relationship>
+
+<relationship name="rel_discography_album" type="relfk" layers="0"
+	 src-table="public.discography"
+	 dst-table="public.album" reference-fk="album_fk"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_discography_performer" type="relfk" layers="0"
+	 src-table="public.discography"
+	 dst-table="public.performer" reference-fk="performer_fk"
+	 src-required="false" dst-required="true"/>
+
+<relationship name="rel_bands_performer" type="relfk" layers="0"
+	 src-table="public.bands"
+	 dst-table="public.performer" reference-fk="performer_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="-53.3988" y="15.147"/>
+	</label>
+</relationship>
+
+<relationship name="rel_bands_musicians" type="relfk" layers="0"
+	 src-table="public.bands"
+	 dst-table="public.musicians" reference-fk="musician_fk"
+	 src-required="false" dst-required="true">
+	<label ref-type="name-label">
+		<position x="0" y="0"/>
+	</label>
+</relationship>
+
+<relationship name="rel_bands_roles" type="relfk" layers="0"
+	 src-table="public.bands"
+	 dst-table="public.roles" reference-fk="role_fk"
+	 src-required="false" dst-required="true"/>
+
+</dbmodel>
