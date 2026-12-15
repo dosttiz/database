@@ -93,9 +93,42 @@ $$
 		(role);	
 $$;
 
+-- slave tables insert procedures 
+CREATE PROCEDURE apply_genre(comp_id integer, genre_name varchar)
+LANGUAGE SQL
+AS
+$$
+	INSERT INTO genre_distributions (composition_id, name_genre)
+	VALUES 
+		(comp_id, genre_name);
+$$;
+
+CREATE PROCEDURE link_composition_album(comp_id integer, album_id integer)
+LANGUAGE SQL
+AS
+$$
+	INSERT INTO contents (composition_id, album_id)
+	VALUES 
+		(comp_id, album_id);
+$$;
+
+SELECT * FROM album;
+
+CALL link_composition_album(15, 1);
+
+
+CALL apply_genre(14, 'Rock');
+
+
+
+SELECT * FROM genre_distributions
+
+
+
+
 CALL add_role('Vocals');
 
-SELECT * FROM roles;
+SELECT * FROM composition;
 
 
 
@@ -117,7 +150,9 @@ CALL add_album('On The Other Side Of The Moon', 1979, 'UK');
 SELECT * 
 FROM album
 
-CALL add_composition('Subways Of Your Mind', 'https://music.ru', '3:54');
+CALL add_composition('Hopes And Dreams', 'https://music.ru', '3:54');
+
+
 
 
 SELECT * 
