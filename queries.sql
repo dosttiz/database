@@ -179,8 +179,26 @@ FROM album
 
 
 
+-- function: find tracks by keywords
+CREATE TYPE search_result AS (
+	return_type varchar(80),
+	title varchar(80),
+	item_id integer
+);
+CREATE OR REPLACE FUNCTION find_tracks(keyword varchar) RETURNS SETOF search_result
+LANGUAGE SQL
+AS $$
+	SELECT 'Composition' AS return_type, title AS title, id_composition AS item_id
+	FROM v_composition_info
+	WHERE title ILIKE '%' || keyword || '%'
+	UNION
+	SELECT 'Album' AS return_type, album_name AS title, album_id AS item_id
+	FROM v_composition_info
+	WHERE title ILIKE '%' || keyword || '%'
+$$;
 
-SELECT * FROM v_publishing;
+
+SELECT * FROM v_composition_info;
 
 
 
