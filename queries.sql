@@ -152,6 +152,14 @@ FROM composition
 	LEFT JOIN discography USING (album_id)
 	LEFT JOIN performer USING (performer_id);
 
+-- view (COMPOSITION, GENRE)
+CREATE VIEW v_composition_genre AS
+SELECT id_composition, title, name_genre
+FROM composition
+	LEFT JOIN genre_distributions ON composition.id_composition = genre_distributions.composition_id;
+
+
+
 SELECT * FROM v_composition_info;
 
 
