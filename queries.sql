@@ -139,6 +139,17 @@ $$
 		(performer_id, musician_id, role);
 $$;
 
+-- views for user-friendly dataview
+SELECT id_composition, title, album_id, album.name AS album_name, performer_id, performer.name AS performer_name
+FROM composition 
+	INNER JOIN contents ON contents.composition_id = composition.id_composition
+	INNER JOIN album USING (album_id)
+	INNER JOIN discography USING (album_id)
+	INNER JOIN performer USING (performer_id)
+
+
+
+
 CALL add_band_members(2, 1, 'Vocals');
 
 SELECT * FROM bands;
