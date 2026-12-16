@@ -140,12 +140,21 @@ $$
 $$;
 
 -- views for user-friendly dataview
-SELECT id_composition, title, album_id, album.name AS album_name, performer_id, performer.name AS performer_name
+-- view (PERFORMER, ALBUM, COMPOSITION)
+CREATE VIEW v_composition_info AS
+SELECT id_composition, title, composition.length,
+	album_id, album.name AS album_name, 
+	album.release_year,
+	performer_id, performer.name AS performer_name
 FROM composition 
-	INNER JOIN contents ON contents.composition_id = composition.id_composition
-	INNER JOIN album USING (album_id)
-	INNER JOIN discography USING (album_id)
-	INNER JOIN performer USING (performer_id)
+	LEFT JOIN contents ON contents.composition_id = composition.id_composition
+	LEFT JOIN album USING (album_id)
+	LEFT JOIN discography USING (album_id)
+	LEFT JOIN performer USING (performer_id);
+
+SELECT * FROM v_composition_info;
+
+
 
 
 
