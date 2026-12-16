@@ -158,9 +158,21 @@ SELECT id_composition, title, name_genre
 FROM composition
 	LEFT JOIN genre_distributions ON composition.id_composition = genre_distributions.composition_id;
 
+-- view (MUSICIAN, PERFORMER, ROLE)
+CREATE VIEW v_musicians_bands AS
+SELECT musician_id, first_name, last_name, performer.performer_id,
+	performer.name AS performer_name, performer.country AS performer_country, roles.role
+FROM musicians
+	LEFT JOIN bands USING (musician_id)
+	LEFT JOIN performer USING (performer_id)
+	LEFT JOIN roles USING (role)
+
+	
+-- view (ALBUM, PUBLISHER)
 
 
-SELECT * FROM v_composition_info;
+
+SELECT * FROM v_musicians_bands;
 
 
 
