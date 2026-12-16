@@ -169,10 +169,18 @@ FROM musicians
 
 	
 -- view (ALBUM, PUBLISHER)
+CREATE VIEW v_publishing AS
+SELECT album_id, album.name AS album_name, 
+	release_year, publisher_name, 
+	country AS publisher_country
+FROM album
+	LEFT JOIN label_collection USING (album_id)
+	LEFT JOIN publisher ON label_collection.label_name = publisher.publisher_name;
 
 
 
-SELECT * FROM v_musicians_bands;
+
+SELECT * FROM v_publishing;
 
 
 
