@@ -188,14 +188,31 @@ CREATE TYPE search_result AS (
 CREATE OR REPLACE FUNCTION find_tracks(keyword varchar) RETURNS SETOF search_result
 LANGUAGE SQL
 AS $$
+	SELECT * 
+	FROM 
+	(
 	SELECT 'Composition' AS return_type, title AS title, id_composition AS item_id
 	FROM v_composition_info
 	WHERE title ILIKE '%' || keyword || '%'
 	UNION
 	SELECT 'Album' AS return_type, album_name AS title, album_id AS item_id
 	FROM v_composition_info
-	WHERE title ILIKE '%' || keyword || '%'
+	WHERE album_name ILIKE '%' || keyword || '%'
+	UNION
+	SELECT 'Performer' AS return_type, performer_name AS title, performer_id AS item_id
+	FROM v_composition_info
+	WHERE performer_name ILIKE '%' || keyword || '%'
+	) rt
+	ORDER BY 
+		CASE return_type 
+			WHEN 'Composition' THEN 1 
+			WHEN 'Album' THEN 2 
+			WHEN 'Performer' THEN 3
+		END, title;
 $$;
+
+SELECT * FROM find_tracks('s');
+
 
 
 SELECT * FROM v_composition_info;
