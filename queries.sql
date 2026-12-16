@@ -276,7 +276,7 @@ CALL add_publisher('MIET RECORDS', 'Russia', TRUE, 'records@miet.ru');
 
 SELECT * FROM publisher;
 
-
+ 
 
 CALL add_musician('John', 'Lennon', 'UK');
 
