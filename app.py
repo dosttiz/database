@@ -1,30 +1,32 @@
 import tkinter as tk
 import psycopg2
 
-# Minimal connection parameters
-conn = psycopg2.connect(host="localhost", dbname="postgres", user="postgres", password="your_password")
+conn = psycopg2.connect(host="localhost", dbname="music_database", user="postgres", password="postgres")
 conn.autocommit = True
 
-# Configuration for low-level INSERT procedures: (Procedure Name, [Field Labels])
 PROCEDURES = {
     "add_composition": ["title", "listen_link", "length"],
     "add_album": ["name", "release_year", "release_country"],
-    "add_performer": ["name", "country"],
-    "add_musician": ["first_name", "last_name"],
+    "add_performer": ["name", "start_date", "end_date", "country"],
+    "add_musician": ["first_name", "last_name", "country"],
+    "add_publisher": ["publisher_name", "country", "independent", "email"],
     "add_role": ["role"],
     "apply_genre": ["comp_id", "genre_name"],
     "link_composition_album": ["comp_id", "album_id"],
     "add_album_to_label": ["album_id", "label_name"],
     "add_album_to_performer": ["album_id", "performer_id"],
-    "add_band_members": ["performer_id", "musician_id", "role"]
+    "add_band_members": ["performer_id", "musician_id", "role"],
+    "add_rating": ["p_composition_id", "p_mark", "p_author", "p_comment"]
 }
 
-# Safe single-table targets for UPDATE and DELETE: (Table, PK Column, Editable Columns)
 TABLES = {
-    "composition": ("id_composition", ["title", "listen_link", "length"]),
+    "composition": ("id_composition", ["title", "listen_link", "length", "mean_rating"]),
     "album": ("album_id", ["name", "release_year", "release_country"]),
-    "performer": ("performer_id", ["name", "country"]),
-    "musicians": ("musician_id", ["first_name", "last_name"])
+    "performer": ("performer_id", ["name", "start_date", "end_date", "country"]),
+    "musicians": ("musician_id", ["first_name", "last_name", "country"]),
+    "publisher": ("publisher_name", ["country", "independent", "email"]),
+    "rating": ("rating_number", ["composition_id", "mark", "author", "comment"]),
+    "roles": ("role")
 }
 
 def show_msg(msg):
@@ -57,7 +59,6 @@ def run_search():
     except Exception as e:
         show_msg(str(e))
 
-# --- Dynamic INSERT Form (Low-Level Procedures) ---
 insert_entries = []
 
 def rebuild_insert_fields(*args):
@@ -81,7 +82,6 @@ def run_insert():
     except Exception as e:
         show_msg(str(e))
 
-# --- Safe Single-Table UPDATE & DELETE (Preserves Hierarchy) ---
 def run_update():
     tbl = tbl_var.get()
     pk_col, _ = TABLES[tbl]
@@ -106,17 +106,16 @@ def run_delete():
     except Exception as e:
         show_msg(str(e))
 
-# ================= GUI LAYOUT (Minimal Tkinter) =================
+
 root = tk.Tk()
 root.title("Музыкальная база данных")
 
-# 1. READ & SEARCH
 frame_top = tk.Frame(root)
 frame_top.pack(pady=5)
 
 tk.Label(frame_top, text="Представление:").pack(side=tk.LEFT)
 view_var = tk.StringVar(value="v_composition_info")
-views = ["v_composition_info", "v_composition_genres", "v_band_lineup", "v_publishing", "v_rating_details"]
+views = ["v_composition_info", "v_composition_genre", "v_musicians_bands", "v_publishing", "v_ratings"]
 tk.OptionMenu(frame_top, view_var, *views, command=load_view).pack(side=tk.LEFT, padx=5)
 
 tk.Label(frame_top, text="Поиск (find_tracks):").pack(side=tk.LEFT)
@@ -125,11 +124,9 @@ entry_search.pack(side=tk.LEFT, padx=3)
 tk.Button(frame_top, text="Найти", command=run_search).pack(side=tk.LEFT)
 tk.Button(frame_top, text="Обновить", command=load_view).pack(side=tk.LEFT, padx=3)
 
-# 2. DATA DISPLAY
-listbox = tk.Listbox(root, width=115, height=18)
+listbox = tk.Listbox(root, width=200, height=18)
 listbox.pack(padx=10, pady=5)
 
-# 3. CREATE (CALL Low-Level Procedures)
 tk.Label(root, text="Добавление / Связывание (CALL процедуры):").pack()
 frame_ins = tk.Frame(root)
 frame_ins.pack(pady=3)
@@ -143,8 +140,7 @@ rebuild_insert_fields()
 
 tk.Button(frame_ins, text="Выполнить CALL", command=run_insert).pack(side=tk.LEFT)
 
-# 4. UPDATE & DELETE (Direct by Surrogate ID)
-tk.Label(root, text="Изменение / Удаление по ID (без нарушения иерархии):").pack()
+tk.Label(root, text="Изменение / Удаление по ID").pack()
 frame_mod = tk.Frame(root)
 frame_mod.pack(pady=5)
 
