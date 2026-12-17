@@ -29,6 +29,39 @@ TABLES = {
     "roles": ("role")
 }
 
+LINK_TABLES = {
+    "contents": ["composition_id", "album_id"],
+    "discography": ["album_id", "performer_id"],
+    "genre_distributions": ["composition_id", "name_genre"],
+    "label_collection": ["album_id", "albel_name"],
+    "bands": ["performer_id", "musician_id", "role"]   
+}
+
+unlink_entries = []
+
+def rebuild_unlink_fields(*args):
+    for w in frame_unlink_fields.winfo_children():
+        w.destroy()
+    unlink_entries.clear()
+    for col in LINK_TABLES[link_tbl_var.get()]:
+        tk.Label(frame_unlink_fields, text=col + ':').pack(side=tk.LEFT)
+        ent = tk.Entry(frame_unlink_fields, width=12)
+        ent.pack(side=tk.LEFT, padx=3)
+        unlink_entries.append(ent)
+
+def run_unlink():
+    tbl = link_tbl_var.get()
+    cols = LINK_TABLES[tbl]
+    vals = [e.get().strip() for e in unlink_entries]
+    where_clause = " AND ".join([f"{c} = %s" for c in cols]) 
+    try:
+        with conn.cursor() as cur:
+            cur.execute(f"DELETE FROM {tbl} WHERE {where_clause};", vals)
+        load_view()
+    except Exception as e:
+        show_msg(str(e))
+
+
 def show_msg(msg):
     win = tk.Tk()
     win.title("Сообщение")
@@ -161,6 +194,19 @@ entry_upd_val.pack(side=tk.LEFT, padx=3)
 
 tk.Button(frame_mod, text="Изменить (UPDATE)", command=run_update).pack(side=tk.LEFT, padx=3)
 tk.Button(frame_mod, text="Удалить (DELETE)", command=run_delete).pack(side=tk.LEFT, padx=3)
+
+tk.Label(root, text="Удаление+Изменение связи, для изменения удалить старую и вызвать процедуру").pack()
+frame_unlink = tk.Frame(root)
+frame_unlink.pack(pady=5)
+
+link_tbl_var = tk.StringVar(value="contents")
+tk.OptionMenu(frame_unlink, link_tbl_var, *LINK_TABLES.keys(), command=rebuild_unlink_fields).pack(side=tk.LEFT)
+
+frame_unlink_fields = tk.Frame(frame_unlink)
+frame_unlink_fields.pack(side=tk.LEFT, padx=5)
+rebuild_unlink_fields()
+
+tk.Button(frame_unlink, text="Удалить связь", command=run_unlink).pack(side=tk.LEFT)
 
 load_view()
 root.mainloop()
