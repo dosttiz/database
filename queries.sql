@@ -298,23 +298,28 @@ WHERE performer_name = 'The Beatles'
 
 SELECT * FROM v_composition_info
 
--- 3) Вывести топ рецензентов с наибольшим числом негативных (< 3) оценок, их самую любимую и нелюбмую 
--- композицию
+-- 3) Вывести топ рецензентов с наибольшим числом негативных (< 3) оценок, их самые нелюбимые композиции
 WITH bad_authors AS (
 	SELECT author
 	FROM v_ratings
 	WHERE mark < 3
 	GROUP BY author 
 	ORDER BY COUNT(author) DESC
+),
+avg_rate_per_auth AS (
+	SELECT author, id_composition, AVG(mark) AS avg_mark
+	FROM v_ratings
+	WHERE author IN (SELECT author FROM bad_authors)
+	GROUP BY author, id_composition
+),
+minimal_rate AS (
+	SELECT author, id_composition, MIN(avg_mark)
+	FROM avg_rate_per_auth
+	GROUP BY author, id_composition
 )
-SELECT id_composition, author
-FROM v_ratings
-WHERE author IN (SELECT author FROM bad_authors)
+SELECT * FROM minimal_rate
 
-SELECT * FROM v_composition_info
-
-
-
+SELECT * FROM v_ratings
 -- 4) Всю электронную музыку (жанры=EDM, Electronic, %synth%, %electro% итд итп), то есть, альбомы, содержащие хотя бы одну 
 -- композицию в таких жанрах добавить издателю "MIET RECORDS"
 DO
