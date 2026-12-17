@@ -231,17 +231,64 @@ TRUNCATE roles CASCADE;
 -- теперь в их коллекции добавится все композиции, выпущенные после 2000 года, но исполнителем будет
 -- "ВИА _исполнитель_", композиции будут называться "Песня о _исходное_название_", и вне зависимости, от того,
 -- в каком альбоме была композиция, все они будут теперь в "_исполнитель_: Золотая Коллекция" 
+INSERT INTO composition
+SELECT performer_name, title FROM v_composition_info
+WHERE release_year > 2000
+DO
+$$
+DECLARE 
+	comp_rec record;
+BEGIN
+	FOR comp_rec IN 
+		(SELECT *
+		FROM v_composition_info 
+		WHERE release_year > 2000) LOOP
+			CALL add_composition('Песня о ' || comp_rec.title, comp_rec.listen_link);
+	END LOOP;
+	
+END
+$$;
+
+SELECT * FROM v_composition_info
+
+
+
 
 -- 2) После распада The Beatles все участники квартета решили начать сольную карьеру, а чтобы было проще
 -- все записанные вместе песни присвоить себе в первый сольный альбом "_участник_: The New Beginning"
 
+
 -- 3) Вывести топ рецензентов с наибольшим числом негативных (< 3) оценок, их самую любимую и нелюбмую 
 -- композицию и соответсвующие им жанры
 
--- 4) Всю электронную музыку (жанры=EDM, Electronic, %synth%, %electro% итд итп), альбомы, содержащие хотя бы одну 
--- композицию в таких жанрах добавить исполнителю "MIET RECORDS"
+
+-- 4) Всю электронную музыку (жанры=EDM, Electronic, %synth%, %electro% итд итп), то есть, альбомы, содержащие хотя бы одну 
+-- композицию в таких жанрах добавить издателю "MIET RECORDS"
+DO
+$$
+DECLARE 
+	alb_id integer;
+BEGIN
+	FOR alb_id IN (
+		SELECT DISTINCT album_id 
+		FROM genre_distributions
+			INNER JOIN v_composition_info 
+			ON v_composition_info.id_composition = genre_distributions.composition_id
+		WHERE (name_genre ~* 'EDM' OR name_genre ~* '.*elec.*' OR name_genre ~* '.*synth.*')
+			AND album_id IS NOT NULL -- only tracks from albums! because view uses OUTER JOIN
+	) LOOP
+		CALL add_album_to_label(alb_id, 'MIET RECORDS');
+	END LOOP;
+END
+$$;
+
+SELECT * FROM v_composition_info
 
 
 -- 5) Для самой успешной композиции каждого исполнителя (по рейтингу) Создать отдельный альбом 
 -- с именем вида "_имя_композиции_, _имя_издателя_ special edition"
+SELECT 
+FROM v_composition_info
+GROUP BY 
+ORDER BY mean_rating DESC
 
