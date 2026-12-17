@@ -211,6 +211,19 @@ AS $$
 		END, title;
 $$;
 
+-- indexes 
+CREATE INDEX composition_idx
+	ON composition(title);
+
+
+CREATE INDEX album_idx
+	ON album(name);
+
+CREATE INDEX performer_idx
+	ON performer(name);
+
+
+
 
 
 
