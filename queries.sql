@@ -1,41 +1,3 @@
-INSERT INTO composition (title)
-VALUES 
-	('New Dawn Fades');
-
-SELECT * 
-FROM composition;
-
-
-SELECT * 
-FROM rating
-
-INSERT INTO rating (mark, composition_id, author)
-SELECT 4, id_composition, 'john'
-FROM composition
-WHERE title = 'New Dawn Fades'
-
-DELETE FROM composition *;
-
-DELETE FROM rating *;
-
-INSERT INTO composition (title)
-VALUES
-	('Prelude and Fugue in C Minor')
-
-SELECT * 
-FROM composition
-
-SELECT * 
-FROM rating
-
-
-
-
-INSERT INTO rating (composition_id, mark, author)
-SELECT id_composition, 1, 'Nikita'
-FROM composition
-WHERE title = 'Prelude and Fugue in C Minor'
-
 -- procedures
 
 -- master tables insert procedures
@@ -206,9 +168,6 @@ FROM composition
 	LEFT JOIN rating ON composition.id_composition = rating.composition_id;
 
 
-
-
-
 -- function: find tracks by keywords
 CREATE TYPE search_result AS (
 	return_type varchar(80),
@@ -241,10 +200,6 @@ AS $$
 		END, title;
 $$;
 
-SELECT * FROM find_tracks('s');
-
-SELECT * FROM v_composition_info;
-
 -- indexes 
 CREATE INDEX composition_idx
 	ON composition(title);
@@ -255,97 +210,3 @@ CREATE INDEX album_idx
 
 CREATE INDEX performer_idx
 	ON performer(name);
-
-
-
-
-
-
-SELECT * FROM find_tracks('s');
-
-
-
-SELECT * FROM v_composition_info;
-
-
-
-
-
-
-CALL add_band_members(2, 1, 'Vocals');
-
-SELECT * FROM bands;
-
-CALL add_album_to_performer(2, 1);
-
-
-SELECT * FROM discography;
-
-
-
-SELECT * 
-FROM discography
-INNER JOIN album USING (album_id)
-	INNER JOIN performer USING (performer_id);
-
-	
-
-SELECT * FROM performer;
-
-SELECT * FROM album;
-
-CALL add_album_to_label(2, 'MIET RECORDS');
-
-SELECT * FROM label_collection;
-
-
-SELECT * FROM album;
-SELECT * FROM publisher;
-SELECT * FROM roles;
-
-
-CALL link_composition_album(15, 1);
-
-
-CALL apply_genre(14, 'Rock');
-
-
-
-SELECT * FROM genre_distributions
-
-
-
-
-CALL add_role('Vocals');
-
-SELECT * FROM composition;
-
-
-
-CALL add_publisher('MIET RECORDS', 'Russia', TRUE, 'records@miet.ru');
-
-SELECT * FROM publisher;
-
-
-
-CALL add_musician('John', 'Lennon', 'UK');
-
-SELECT * FROM musicians
-
-
-CALL add_performer('Joy Division', '1967-01-01'::date, NULL, 'UK');
-
-CALL add_album('On The Other Side Of The Moon', 1979, 'UK');
-
-SELECT * 
-FROM album
-
-CALL add_composition('Hopes And Dreams', 'https://music.ru', '3:54');
-
-
-
-
-SELECT * 
-FROM composition
-WHERE title = '123'
-
