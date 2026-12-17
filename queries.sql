@@ -255,21 +255,25 @@ BEGIN
 		
 		SELECT performer_id INTO new_performer_temp
 		FROM performer
-		WHERE name = musician_rec.first_name || ' ' || musician_rec.last_name;
+		WHERE name = musician_rec.first_name || ' ' || musician_rec.last_name
+		ORDER BY performer_id DESC
+		LIMIT 1;
 
 		CALL add_album(musician_rec.first_name || ' ' || musician_rec.last_name || ': The New Beginning',
 			extract(year from musician_rec.end_date)::integer, musician_rec.performer_country);
 
 		SELECT album_id INTO new_album_temp
 		FROM album
-		WHERE name = musician_rec.first_name || ' ' || musician_rec.last_name || ': The New Beginning';
+		WHERE name = musician_rec.first_name || ' ' || musician_rec.last_name || ': The New Beginning'
+		ORDER BY album_id DESC 
+		LIMIT 1;
 
 		CALL add_album_to_performer(new_album_temp, new_performer_temp);
 
 		INSERT INTO contents
 		SELECT DISTINCT id_composition, new_album_temp
 		FROM v_composition_info
-		WHERE performer_name = 'The Beatles';
+		WHERE performer_name = 'The Beatles' AND id_composition IS NOT NULL;
 
 		IF (SELECT role FROM roles WHERE role = 'Leader') IS NULL THEN
 			CALL add_role('Leader');
