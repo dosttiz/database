@@ -139,6 +139,15 @@ $$
 		(performer_id, musician_id, role);
 $$;
 
+CREATE PROCEDURE add_rating(p_composition_id integer, p_mark integer, p_author varchar, p_comment varchar)
+LANGUAGE SQL
+AS
+$$
+	INSERT INTO rating (composition_id, mark, author, comment)
+	VALUES
+		(p_composition_id, p_mark, p_author, p_comment);		
+$$;
+
 -- views for user-friendly dataview
 -- view (PERFORMER, ALBUM, COMPOSITION)
 CREATE VIEW v_composition_info AS
@@ -173,20 +182,21 @@ FROM musicians
 -- view (ALBUM, PUBLISHER)
 CREATE VIEW v_publishing AS
 SELECT album_id, album.name AS album_name, 
-	release_year, publisher_name, 
+	release_year, album.release_country AS album_release_country, publisher_name, 
 	country AS publisher_country
 FROM album
 	LEFT JOIN label_collection USING (album_id)
 	LEFT JOIN publisher ON label_collection.label_name = publisher.publisher_name;
 
+
 -- view (COMPOSITION, RATINGS)
 CREATE VIEW v_ratings AS
-SELECT id_composition, title, rating_number, mark, author, comment
+SELECT id_composition, title, mean_rating, rating_number, mark, author, comment
 FROM composition
 	INNER JOIN rating ON composition.id_composition = rating.composition_id;
 
 
-DROP VIEW v_ratings
+SELECT * FROM v_ratings
 
 
 
