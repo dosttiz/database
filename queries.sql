@@ -157,46 +157,47 @@ SELECT id_composition, title, listen_link, composition.length, mean_rating,
 	performer_id, performer.name AS performer_name, 
 	performer.country AS performer_country
 FROM composition 
-	LEFT JOIN contents ON contents.composition_id = composition.id_composition
-	LEFT JOIN album USING (album_id)
-	LEFT JOIN discography USING (album_id)
-	LEFT JOIN performer USING (performer_id);
+	FULL OUTER JOIN contents ON contents.composition_id = composition.id_composition
+	FULL OUTER JOIN album USING (album_id)
+	FULL OUTER JOIN discography USING (album_id)
+	FULL OUTER JOIN performer USING (performer_id);
+
+
 
 -- view (COMPOSITION, GENRE)
 CREATE VIEW v_composition_genre AS
 SELECT id_composition, title, name_genre
 FROM composition
-	LEFT JOIN genre_distributions ON composition.id_composition = genre_distributions.composition_id;
+	FULL OUTER JOIN genre_distributions ON composition.id_composition = genre_distributions.composition_id;
 
 -- view (MUSICIAN, PERFORMER, ROLE)
 CREATE VIEW v_musicians_bands AS
 SELECT musician_id, first_name, last_name, musicians.country AS musician_country, 
-	performer.performer_id, performer.name AS performer_name, performer.country AS performer_country, 
+	performer.performer_id, performer.name AS performer_name, 
+	performer.country AS performer_country, start_date, end_date,
 	roles.role
 FROM musicians
-	LEFT JOIN bands USING (musician_id)
-	LEFT JOIN performer USING (performer_id)
-	LEFT JOIN roles USING (role);
+	FULL OUTER JOIN bands USING (musician_id)
+	FULL OUTER JOIN performer USING (performer_id)
+	FULL OUTER JOIN roles USING (role);
 
-	
+
 -- view (ALBUM, PUBLISHER)
 CREATE VIEW v_publishing AS
 SELECT album_id, album.name AS album_name, 
 	release_year, album.release_country AS album_release_country, publisher_name, 
 	country AS publisher_country
 FROM album
-	LEFT JOIN label_collection USING (album_id)
-	LEFT JOIN publisher ON label_collection.label_name = publisher.publisher_name;
+	FULL OUTER JOIN label_collection USING (album_id)
+	FULL OUTER JOIN publisher ON label_collection.label_name = publisher.publisher_name;
 
 
 -- view (COMPOSITION, RATINGS)
 CREATE VIEW v_ratings AS
 SELECT id_composition, title, mean_rating, rating_number, mark, author, comment
 FROM composition
-	INNER JOIN rating ON composition.id_composition = rating.composition_id;
+	LEFT JOIN rating ON composition.id_composition = rating.composition_id;
 
-
-SELECT * FROM v_ratings
 
 
 
