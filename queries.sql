@@ -153,7 +153,7 @@ $$;
 CREATE VIEW v_composition_info AS
 SELECT id_composition, title, listen_link, composition.length, mean_rating,
 	album_id, album.name AS album_name, 
-	album.release_year, album.release_country
+	album.release_year, album.release_country,
 	performer_id, performer.name AS performer_name, 
 	performer.country AS performer_country
 FROM composition 
@@ -161,7 +161,6 @@ FROM composition
 	FULL OUTER JOIN album USING (album_id)
 	FULL OUTER JOIN discography USING (album_id)
 	FULL OUTER JOIN performer USING (performer_id);
-
 
 
 -- view (COMPOSITION, GENRE)
@@ -233,6 +232,13 @@ AS $$
 			WHEN 'Performer' THEN 3
 		END, title;
 $$;
+
+SELECT * FROM find_tracks('s');
+
+SELECT * FROM v_composition_info;
+
+
+
 
 -- indexes 
 CREATE INDEX composition_idx
