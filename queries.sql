@@ -39,16 +39,16 @@ WHERE title = 'Prelude and Fugue in C Minor'
 -- procedures
 
 -- master tables insert procedures
-CREATE PROCEDURE add_composition(title varchar, listen_link varchar, length varchar)
+CREATE OR REPLACE PROCEDURE add_composition(p_title varchar, p_listen_link varchar, p_length varchar)
 LANGUAGE SQL
 AS
 $$
 	INSERT INTO composition (title, listen_link, length)
 	VALUES 
-		(title, listen_link, length)
+		(p_title, p_listen_link, p_length);
 $$;
 
-CREATE PROCEDURE add_album(name varchar, release_year integer, release_country varchar)
+CREATE OR REPLACE PROCEDURE add_album(name varchar, release_year integer, release_country varchar)
 LANGUAGE SQL
 AS 
 $$
@@ -191,17 +191,17 @@ AS $$
 	SELECT * 
 	FROM 
 	(
-	SELECT 'Composition' AS return_type, title AS title, id_composition AS item_id
-	FROM v_composition_info
-	WHERE title ILIKE '%' || keyword || '%'
-	UNION
-	SELECT 'Album' AS return_type, album_name AS title, album_id AS item_id
-	FROM v_composition_info
-	WHERE album_name ILIKE '%' || keyword || '%'
-	UNION
-	SELECT 'Performer' AS return_type, performer_name AS title, performer_id AS item_id
-	FROM v_composition_info
-	WHERE performer_name ILIKE '%' || keyword || '%'
+		SELECT 'Composition' AS return_type, title AS title, id_composition AS item_id
+		FROM v_composition_info
+		WHERE title ILIKE '%' || keyword || '%'
+		UNION
+		SELECT 'Album' AS return_type, album_name AS title, album_id AS item_id
+		FROM v_composition_info
+		WHERE album_name ILIKE '%' || keyword || '%'
+		UNION
+		SELECT 'Performer' AS return_type, performer_name AS title, performer_id AS item_id
+		FROM v_composition_info
+		WHERE performer_name ILIKE '%' || keyword || '%'
 	) rt
 	ORDER BY 
 		CASE return_type 
@@ -210,6 +210,9 @@ AS $$
 			WHEN 'Performer' THEN 3
 		END, title;
 $$;
+
+
+
 
 SELECT * FROM find_tracks('s');
 
@@ -276,7 +279,7 @@ CALL add_publisher('MIET RECORDS', 'Russia', TRUE, 'records@miet.ru');
 
 SELECT * FROM publisher;
 
- 
+
 
 CALL add_musician('John', 'Lennon', 'UK');
 
