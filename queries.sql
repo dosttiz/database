@@ -142,17 +142,16 @@ $$;
 -- views for user-friendly dataview
 -- view (PERFORMER, ALBUM, COMPOSITION)
 CREATE VIEW v_composition_info AS
-SELECT id_composition, title, composition.length,
+SELECT id_composition, title, listen_link, composition.length, mean_rating,
 	album_id, album.name AS album_name, 
-	album.release_year,
-	performer_id, performer.name AS performer_name
+	album.release_year, album.release_country
+	performer_id, performer.name AS performer_name, 
+	performer.country AS performer_country
 FROM composition 
 	LEFT JOIN contents ON contents.composition_id = composition.id_composition
 	LEFT JOIN album USING (album_id)
 	LEFT JOIN discography USING (album_id)
 	LEFT JOIN performer USING (performer_id);
-
-
 
 -- view (COMPOSITION, GENRE)
 CREATE VIEW v_composition_genre AS
@@ -162,12 +161,13 @@ FROM composition
 
 -- view (MUSICIAN, PERFORMER, ROLE)
 CREATE VIEW v_musicians_bands AS
-SELECT musician_id, first_name, last_name, performer.performer_id,
-	performer.name AS performer_name, performer.country AS performer_country, roles.role
+SELECT musician_id, first_name, last_name, musicians.country AS musician_country, 
+	performer.performer_id, performer.name AS performer_name, performer.country AS performer_country, 
+	roles.role
 FROM musicians
 	LEFT JOIN bands USING (musician_id)
 	LEFT JOIN performer USING (performer_id)
-	LEFT JOIN roles USING (role)
+	LEFT JOIN roles USING (role);
 
 	
 -- view (ALBUM, PUBLISHER)
