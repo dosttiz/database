@@ -232,8 +232,14 @@ TRUNCATE roles CASCADE;
 -- "ВИА _исполнитель_", композиции будут называться "Песня о _исходное_название_", и вне зависимости, от того,
 -- в каком альбоме была композиция, все они будут теперь в "_исполнитель_: Золотая Коллекция"
 -- вывести на экран, полученных исполнителей, их альбомы, и композиции, 
--- в базу данных изменения не вносить (мы же нормальные люди)
-
+-- в базу данных изменения не вносить 
+SELECT DISTINCT 'Песня о ' || title, performer.name ||  ': Золотая Коллекция', 'ВИА ' || performer.name
+FROM composition
+	INNER JOIN contents ON composition.id_composition = contents.composition_id
+	INNER JOIN album USING (album_id)
+	INNER JOIN discography USING (album_id)
+	INNER JOIN performer USING (performer_id)
+WHERE album.release_year > 2000
 
 
 -- 2) После распада The Beatles все участники коллектива решили начать сольную карьеру, а чтобы было проще
