@@ -152,6 +152,8 @@ FROM composition
 	LEFT JOIN discography USING (album_id)
 	LEFT JOIN performer USING (performer_id);
 
+
+
 -- view (COMPOSITION, GENRE)
 CREATE VIEW v_composition_genre AS
 SELECT id_composition, title, name_genre
@@ -176,6 +178,16 @@ SELECT album_id, album.name AS album_name,
 FROM album
 	LEFT JOIN label_collection USING (album_id)
 	LEFT JOIN publisher ON label_collection.label_name = publisher.publisher_name;
+
+-- view (COMPOSITION, RATINGS)
+CREATE VIEW v_ratings AS
+SELECT id_composition, title, rating_number, mark, author, comment
+FROM composition
+	INNER JOIN rating ON composition.id_composition = rating.composition_id;
+
+
+DROP VIEW v_ratings
+
 
 
 
