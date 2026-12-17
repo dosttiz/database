@@ -231,35 +231,72 @@ TRUNCATE roles CASCADE;
 -- теперь в их коллекции добавится все композиции, выпущенные после 2000 года, но исполнителем будет
 -- "ВИА _исполнитель_", композиции будут называться "Песня о _исходное_название_", и вне зависимости, от того,
 -- в каком альбоме была композиция, все они будут теперь в "_исполнитель_: Золотая Коллекция" 
-INSERT INTO composition
-SELECT performer_name, title FROM v_composition_info
-WHERE release_year > 2000
+
+
+
+-- 2) После распада The Beatles все участники коллектива решили начать сольную карьеру, а чтобы было проще
+-- все записанные вместе песни присвоить себе в первый сольный альбом "_участник_: The New Beginning"
+SELECT *
+FROM v_composition_info
+WHERE performer_name = 'The Beatles'
+
 DO
 $$
-DECLARE 
+DECLARE
 	comp_rec record;
+	musician_rec record;
+	new_performer_temp integer;
+	new_album_temp integer;
 BEGIN
-	FOR comp_rec IN 
-		(SELECT *
-		FROM v_composition_info 
-		WHERE release_year > 2000) LOOP
-			CALL add_composition('Песня о ' || comp_rec.title, comp_rec.listen_link);
+	FOR musician_rec IN (
+		SELECT DISTINCT musician_id, first_name, last_name, end_date, performer_country, role
+		FROM v_musicians_bands
+		WHERE performer_name = 'The Beatles'
+		) LOOP
+
+		CALL add_performer(musician_rec.first_name || ' ' || musician_rec.last_name, 
+			musician_rec.end_date, musician_rec.performer_country);
+		
+		SELECT performer_id INTO new_performer_temp
+		FROM v_musicians_bands
+		WHERE performer_name = musician_rec.first_name || ' ' || musician_rec.last_name;
+
+		CALL add_album(musician_rec.first_name || ' ' || musician_rec.last_name || ': The New Beginning',
+			musician_rec.end_date, musician_rec.performer_country);
+
+		SELECT album_id INTO new_album_temp
+		FROM v_composition_info
+		WHERE album_name = musician_rec.first_name || ' ' || musician_rec.last_name || ': The New Beginning';
+			
 	END LOOP;
-	
+
 END
 $$;
+
+SELECT DISTINCT musician_id, first_name, last_name, end_date, performer_country, role
+FROM v_musicians_bands
+WHERE performer_name = 'The Beatles'
 
 SELECT * FROM v_composition_info
 
 
 
 
--- 2) После распада The Beatles все участники квартета решили начать сольную карьеру, а чтобы было проще
--- все записанные вместе песни присвоить себе в первый сольный альбом "_участник_: The New Beginning"
-
-
 -- 3) Вывести топ рецензентов с наибольшим числом негативных (< 3) оценок, их самую любимую и нелюбмую 
 -- композицию и соответсвующие им жанры
+WITH bad_authors AS (
+	SELECT author
+	FROM v_ratings
+	WHERE mark < 3
+	GROUP BY author 
+	ORDER BY COUNT(author) DESC
+)
+SELECT id_composition, author
+FROM v_ratings
+WHERE author IN (SELECT author FROM bad_authors)
+
+SELECT * FROM v_composition_info
+
 
 
 -- 4) Всю электронную музыку (жанры=EDM, Electronic, %synth%, %electro% итд итп), то есть, альбомы, содержащие хотя бы одну 
@@ -287,8 +324,42 @@ SELECT * FROM v_composition_info
 
 -- 5) Для самой успешной композиции каждого исполнителя (по рейтингу) Создать отдельный альбом 
 -- с именем вида "_имя_композиции_, _имя_издателя_ special edition"
-SELECT 
-FROM v_composition_info
-GROUP BY 
-ORDER BY mean_rating DESC
+DO 
+$$
+DECLARE 
+	perf_rec record;
+	new_album_temp record;
+BEGIN
+	FOR perf_rec IN (
+		SELECT DISTINCT performer_id, album_id, title, id_composition, publisher_name, 
+			comp.release_year, comp.release_country
+		FROM v_composition_info comp
+			LEFT JOIN v_publishing USING(album_id)
+		WHERE 
+			id_composition = (SELECT id_composition 
+							FROM v_composition_info 
+							WHERE performer_id = comp.performer_id AND NOT mean_rating IS NULL
+							ORDER BY mean_rating DESC
+							LIMIT 1
+							)
+	) LOOP
+		CALL add_album(perf_rec.title || ', ' || perf_rec.publisher_name || ' special edition', 
+			perf_rec.release_year, perf_rec.release_country);
+
+		SELECT * INTO new_album_temp
+		FROM v_composition_info
+		WHERE album_name = perf_rec.title || ', ' || perf_rec.publisher_name || ' special edition';
+		
+		CALL add_album_to_performer(new_album_temp.album_id, perf_rec.performer_id);
+		CALL add_album_to_label(new_album_temp.album_id, perf_rec.publisher_name);
+		CALL link_composition_album(perf_rec.id_composition, new_album_temp.album_id);
+	END LOOP;
+END
+$$;
+
+SELECT * FROM v_composition_info
+
+
+
+
 
