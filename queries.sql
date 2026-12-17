@@ -39,7 +39,7 @@ WHERE title = 'Prelude and Fugue in C Minor'
 -- procedures
 
 -- master tables insert procedures
-CREATE OR REPLACE PROCEDURE add_composition(p_title varchar, p_listen_link varchar, p_length varchar)
+CREATE PROCEDURE add_composition(p_title varchar, p_listen_link varchar, p_length varchar)
 LANGUAGE SQL
 AS
 $$
@@ -48,78 +48,84 @@ $$
 		(p_title, p_listen_link, p_length);
 $$;
 
-CREATE OR REPLACE PROCEDURE add_album(name varchar, release_year integer, release_country varchar)
+CREATE PROCEDURE add_album(p_name varchar, p_release_year integer, p_release_country varchar)
 LANGUAGE SQL
 AS 
 $$
 	INSERT INTO album (name, release_year, release_country)
 	VALUES 
-		(name, release_year, release_country);
+		(p_name, p_release_year, p_release_country);
 $$;
 
-CREATE PROCEDURE add_performer(name varchar, start_date date, end_date date, country varchar)
+
+CREATE PROCEDURE add_performer(p_name varchar, p_start_date date, p_end_date date, p_country varchar)
 LANGUAGE SQL
 AS
 $$
 	INSERT INTO performer (name, start_date, end_date, country)
 	VALUES 
-		(name, start_date, end_date, country);
+		(p_name, p_start_date, p_end_date, p_country);
 $$;
 
-CREATE PROCEDURE add_musician(first_name varchar, last_name varchar, country varchar)
+CREATE PROCEDURE add_musician(p_first_name varchar, p_last_name varchar, p_country varchar)
 LANGUAGE SQL
 AS
 $$
 	INSERT INTO musicians (first_name, last_name, country)
 	VALUES 
-		(first_name, last_name, country);
+		(p_first_name, p_last_name, p_country);
 $$;
 
-CREATE PROCEDURE add_publisher(publisher_name varchar, country varchar, independent bool, email varchar)
+
+CREATE PROCEDURE add_publisher(p_publisher_name varchar, p_country varchar, p_independent bool, p_email varchar)
 LANGUAGE SQL
 AS
 $$
 	INSERT INTO publisher (publisher_name, country, independent, email)
 	VALUES
-		(publisher_name, country, independent, email);
+		(p_publisher_name, p_country, p_independent, p_email);
 $$;
 
-CREATE PROCEDURE add_role(role varchar)
+
+CREATE PROCEDURE add_role(p_role varchar)
 LANGUAGE SQL
 AS
 $$
 	INSERT INTO roles (role)
 	VALUES
-		(role);	
+		(p_role);	
 $$;
 
+
 -- slave tables insert procedures 
-CREATE PROCEDURE apply_genre(comp_id integer, genre_name varchar)
+CREATE PROCEDURE apply_genre(p_comp_id integer, p_genre_name varchar)
 LANGUAGE SQL
 AS
 $$
 	INSERT INTO genre_distributions (composition_id, name_genre)
 	VALUES 
-		(comp_id, genre_name);
+		(p_comp_id, p_genre_name);
 $$;
 
-CREATE PROCEDURE link_composition_album(comp_id integer, album_id integer)
+CREATE PROCEDURE link_composition_album(p_comp_id integer, p_album_id integer)
 LANGUAGE SQL
 AS
 $$
 	INSERT INTO contents (composition_id, album_id)
 	VALUES 
-		(comp_id, album_id);
+		(p_comp_id, p_album_id);
 $$;
 
-CREATE PROCEDURE add_album_to_label(album_id integer, label_name varchar)
+
+CREATE PROCEDURE add_album_to_label(p_album_id integer, p_label_name varchar)
 LANGUAGE SQL
 AS
 $$
 	INSERT INTO label_collection (album_id, label_name)
 	VALUES 
-		(album_id, label_name);
+		(p_album_id, p_label_name);
 $$;
+
 
 CREATE PROCEDURE add_album_to_performer(album_id integer, performer_id integer)
 LANGUAGE SQL
@@ -130,14 +136,16 @@ $$
 		(album_id, performer_id);
 $$;
 
-CREATE PROCEDURE add_band_members(performer_id integer, musician_id integer, role varchar)
+
+CREATE PROCEDURE add_band_members(p_performer_id integer, p_musician_id integer, p_role varchar)
 LANGUAGE SQL
 AS
 $$
 	INSERT INTO bands (performer_id, musician_id, role)
 	VALUES
-		(performer_id, musician_id, role);
+		(p_performer_id, p_musician_id, p_role);
 $$;
+
 
 CREATE PROCEDURE add_rating(p_composition_id integer, p_mark integer, p_author varchar, p_comment varchar)
 LANGUAGE SQL
@@ -148,7 +156,7 @@ $$
 		(p_composition_id, p_mark, p_author, p_comment);		
 $$;
 
--- views for user-friendly dataview
+-- views for user-friendly dataview and editing
 -- view (PERFORMER, ALBUM, COMPOSITION)
 CREATE VIEW v_composition_info AS
 SELECT id_composition, title, listen_link, composition.length, mean_rating,
@@ -236,9 +244,6 @@ $$;
 SELECT * FROM find_tracks('s');
 
 SELECT * FROM v_composition_info;
-
-
-
 
 -- indexes 
 CREATE INDEX composition_idx
