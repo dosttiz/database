@@ -236,10 +236,6 @@ TRUNCATE roles CASCADE;
 
 -- 2) После распада The Beatles все участники коллектива решили начать сольную карьеру, а чтобы было проще
 -- все записанные вместе песни присвоить себе в первый сольный альбом "_участник_: The New Beginning"
-SELECT *
-FROM v_composition_info
-WHERE performer_name = 'The Beatles'
-
 DO
 $$
 DECLARE
@@ -249,27 +245,38 @@ DECLARE
 	new_album_temp integer;
 BEGIN
 	FOR musician_rec IN (
-		SELECT DISTINCT musician_id, first_name, last_name, end_date, performer_country, role
+		SELECT DISTINCT musician_id, first_name, last_name, end_date, performer_country
 		FROM v_musicians_bands
 		WHERE performer_name = 'The Beatles'
 		) LOOP
 
 		CALL add_performer(musician_rec.first_name || ' ' || musician_rec.last_name, 
-			musician_rec.end_date, musician_rec.performer_country);
+			musician_rec.end_date, NULL, musician_rec.performer_country);
 		
 		SELECT performer_id INTO new_performer_temp
-		FROM v_musicians_bands
-		WHERE performer_name = musician_rec.first_name || ' ' || musician_rec.last_name;
+		FROM performer
+		WHERE name = musician_rec.first_name || ' ' || musician_rec.last_name;
 
 		CALL add_album(musician_rec.first_name || ' ' || musician_rec.last_name || ': The New Beginning',
-			musician_rec.end_date, musician_rec.performer_country);
+			extract(year from musician_rec.end_date)::integer, musician_rec.performer_country);
 
 		SELECT album_id INTO new_album_temp
+		FROM album
+		WHERE name = musician_rec.first_name || ' ' || musician_rec.last_name || ': The New Beginning';
+
+		CALL add_album_to_performer(new_album_temp, new_performer_temp);
+
+		INSERT INTO contents
+		SELECT DISTINCT id_composition, new_album_temp
 		FROM v_composition_info
-		WHERE album_name = musician_rec.first_name || ' ' || musician_rec.last_name || ': The New Beginning';
+		WHERE performer_name = 'The Beatles';
+
+		IF (SELECT role FROM roles WHERE role = 'Leader') IS NULL THEN
+			CALL add_role('Leader');
+		END IF;
+		CALL add_band_members(new_performer_temp, musician_rec.musician_id, 'Leader');
 			
 	END LOOP;
-
 END
 $$;
 
