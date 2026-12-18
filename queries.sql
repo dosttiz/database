@@ -313,11 +313,13 @@ avg_rate_per_auth AS (
 	GROUP BY author, id_composition
 ),
 minimal_rate AS (
-	SELECT author, id_composition, MIN(avg_mark)
+	SELECT author, id_composition, MIN(avg_mark) AS minimal_mark
 	FROM avg_rate_per_auth
 	GROUP BY author, id_composition
 )
-SELECT * FROM minimal_rate
+SELECT author, title, minimal_mark
+FROM minimal_rate
+	INNER JOIN composition USING(id_composition)
 
 SELECT * FROM v_ratings
 -- 4) Всю электронную музыку (жанры=EDM, Electronic, %synth%, %electro% итд итп), то есть, альбомы, содержащие хотя бы одну 
@@ -352,7 +354,7 @@ DECLARE
 	new_album_temp record;
 BEGIN
 	FOR perf_rec IN (
-		SELECT DISTINCT performer_id, album_id, title, id_composition, publisher_name, 
+		SELECT DISTINCT ON (performer_id) performer_id, album_id, title, id_composition, publisher_name, 
 			comp.release_year, comp.release_country
 		FROM v_composition_info comp
 			LEFT JOIN v_publishing USING(album_id)
@@ -362,14 +364,16 @@ BEGIN
 							WHERE performer_id = comp.performer_id AND NOT mean_rating IS NULL
 							ORDER BY mean_rating DESC
 							LIMIT 1
-							)
+							) AND NOT title IS NULL AND NOT publisher_name IS NULL
 	) LOOP
 		CALL add_album(perf_rec.title || ', ' || perf_rec.publisher_name || ' special edition', 
 			perf_rec.release_year, perf_rec.release_country);
 
 		SELECT * INTO new_album_temp
 		FROM v_composition_info
-		WHERE album_name = perf_rec.title || ', ' || perf_rec.publisher_name || ' special edition';
+		WHERE album_name = perf_rec.title || ', ' || perf_rec.publisher_name || ' special edition'
+		ORDER BY album_id DESC
+		LIMIT 1;
 		
 		CALL add_album_to_performer(new_album_temp.album_id, perf_rec.performer_id);
 		CALL add_album_to_label(new_album_temp.album_id, perf_rec.publisher_name);
@@ -379,7 +383,6 @@ END
 $$;
 
 SELECT * FROM v_composition_info
-
 
 
 
@@ -420,16 +423,16 @@ BEGIN
     CALL add_performer('Indie Soloist', '2022-05-01', NULL, 'Russia');
 
 
-    CALL add_musician('John', 'Lennon');
+    CALL add_musician('John', 'Lennon', 'UK');
     SELECT musician_id INTO m_john FROM musicians WHERE first_name = 'John' AND last_name = 'Lennon' ORDER BY musician_id DESC LIMIT 1;
 
-    CALL add_musician('Paul', 'McCartney');
+    CALL add_musician('Paul', 'McCartney', 'UK');
     SELECT musician_id INTO m_paul FROM musicians WHERE first_name = 'Paul' AND last_name = 'McCartney' ORDER BY musician_id DESC LIMIT 1;
 
-    CALL add_musician('Thomas', 'Bangalter');
+    CALL add_musician('Thomas', 'Bangalter', 'UK');
     SELECT musician_id INTO m_thomas FROM musicians WHERE first_name = 'Thomas' AND last_name = 'Bangalter' ORDER BY musician_id DESC LIMIT 1;
 
-    CALL add_musician('Guy-Manuel', 'de Homem-Christo');
+    CALL add_musician('Guy-Manuel', 'de Homem-Christo', 'UK');
     SELECT musician_id INTO m_guy FROM musicians WHERE first_name = 'Guy-Manuel' ORDER BY musician_id DESC LIMIT 1;
 
 
@@ -507,18 +510,17 @@ BEGIN
     CALL add_album_to_label(a_hurry, 'Mute Records');
 
 
-    INSERT INTO rating (composition_id, author, mark) VALUES
-
-        (c_come, 'AngryCritic', 2),
-        (c_hey, 'AngryCritic', 1),
-        (c_around, 'AngryCritic', 2),
-        (c_getlucky, 'AngryCritic', 5),
-        (c_around, 'StrictReviewer', 1),
-        (c_midnight, 'StrictReviewer', 2),
-        (c_come, 'StrictReviewer', 5),
-        (c_come, 'MusicFan', 5),
-        (c_getlucky, 'MusicFan', 5),
-        (c_midnight, 'MusicFan', 5);
+    INSERT INTO rating (composition_id, mark, author) VALUES
+        (c_come, 2, 'AngryCritic'),
+        (c_hey, 1, 'AngryCritic'),
+        (c_around, 2, 'AngryCritic'),
+        (c_getlucky, 4, 'AngryCritic'),
+        (c_around, 1, 'StrictReviewer'),
+        (c_midnight, 2, 'StrictReviewer'),
+        (c_come, 4, 'StrictReviewer'),
+        (c_come, 4, 'MusicFan'),
+        (c_getlucky, 4, 'MusicFan'),
+        (c_midnight, 4, 'MusicFan');
 
 END
 $$;
