@@ -384,3 +384,141 @@ SELECT * FROM v_composition_info
 
 
 
+-- insert values
+DO
+$$
+DECLARE
+    p_beatles int; p_daft int; p_m83 int; p_solo_artist int;
+    m_john int; m_paul int; m_thomas int; m_guy int;
+    a_abbey int; a_letitbe int; a_ram int; a_discovery int; a_hurry int; a_solo int;
+    c_come int; c_hey int; c_getlucky int; c_around int; c_midnight int; c_orphan int;
+BEGIN
+
+    CALL add_role('Vocals');
+    CALL add_role('Guitar');
+    CALL add_role('Bass');
+    CALL add_role('Synthesizer');
+    CALL add_role('Leader');
+
+    INSERT INTO publisher (publisher_name, country) VALUES
+        ('Apple Records', 'UK'),
+        ('Columbia Records', 'USA'),
+        ('Mute Records', 'UK'),
+        ('MIET RECORDS', 'Russia')
+    ON CONFLICT (publisher_name) DO NOTHING;
+
+    CALL add_performer('The Beatles', '1960-01-01', '1970-04-10', 'UK');
+    SELECT performer_id INTO p_beatles FROM performer WHERE name = 'The Beatles' ORDER BY performer_id DESC LIMIT 1;
+
+    CALL add_performer('Daft Punk', '1993-01-01', '2021-02-22', 'France');
+    SELECT performer_id INTO p_daft FROM performer WHERE name = 'Daft Punk' ORDER BY performer_id DESC LIMIT 1;
+
+    CALL add_performer('M83', '2001-01-01', NULL, 'France');
+    SELECT performer_id INTO p_m83 FROM performer WHERE name = 'M83' ORDER BY performer_id DESC LIMIT 1;
+
+
+    CALL add_performer('Indie Soloist', '2022-05-01', NULL, 'Russia');
+
+
+    CALL add_musician('John', 'Lennon');
+    SELECT musician_id INTO m_john FROM musicians WHERE first_name = 'John' AND last_name = 'Lennon' ORDER BY musician_id DESC LIMIT 1;
+
+    CALL add_musician('Paul', 'McCartney');
+    SELECT musician_id INTO m_paul FROM musicians WHERE first_name = 'Paul' AND last_name = 'McCartney' ORDER BY musician_id DESC LIMIT 1;
+
+    CALL add_musician('Thomas', 'Bangalter');
+    SELECT musician_id INTO m_thomas FROM musicians WHERE first_name = 'Thomas' AND last_name = 'Bangalter' ORDER BY musician_id DESC LIMIT 1;
+
+    CALL add_musician('Guy-Manuel', 'de Homem-Christo');
+    SELECT musician_id INTO m_guy FROM musicians WHERE first_name = 'Guy-Manuel' ORDER BY musician_id DESC LIMIT 1;
+
+
+    CALL add_album('Abbey Road', 1969, 'UK');
+    SELECT album_id INTO a_abbey FROM album WHERE name = 'Abbey Road' ORDER BY album_id DESC LIMIT 1;
+
+    CALL add_album('Let It Be', 1970, 'UK');
+    SELECT album_id INTO a_letitbe FROM album WHERE name = 'Let It Be' ORDER BY album_id DESC LIMIT 1;
+
+    CALL add_album('Discovery', 2001, 'France');
+    SELECT album_id INTO a_discovery FROM album WHERE name = 'Discovery' ORDER BY album_id DESC LIMIT 1;
+
+    CALL add_album('Random Access Memories', 2013, 'France');
+    SELECT album_id INTO a_ram FROM album WHERE name = 'Random Access Memories' ORDER BY album_id DESC LIMIT 1;
+
+    CALL add_album('Hurry Up, Were Dreaming', 2011, 'France');
+    SELECT album_id INTO a_hurry FROM album WHERE name = 'Hurry Up, Were Dreaming' ORDER BY album_id DESC LIMIT 1;
+
+
+    CALL add_composition('Come Together', 'https://music.example', '00:04:19');
+    SELECT id_composition INTO c_come FROM composition WHERE title = 'Come Together' ORDER BY id_composition DESC LIMIT 1;
+
+    CALL add_composition('Let It Be', 'https://music.example', '00:04:03');
+    SELECT id_composition INTO c_hey FROM composition WHERE title = 'Let It Be' ORDER BY id_composition DESC LIMIT 1;
+
+    CALL add_composition('Get Lucky', 'https://music.example', '00:06:09');
+    SELECT id_composition INTO c_getlucky FROM composition WHERE title = 'Get Lucky' ORDER BY id_composition DESC LIMIT 1;
+
+    CALL add_composition('Harder Better Faster Stronger', 'https://music.example', '00:03:44');
+    SELECT id_composition INTO c_around FROM composition WHERE title = 'Harder Better Faster Stronger' ORDER BY id_composition DESC LIMIT 1;
+
+    CALL add_composition('Midnight City', 'https://music.example', '00:04:03');
+    SELECT id_composition INTO c_midnight FROM composition WHERE title = 'Midnight City' ORDER BY id_composition DESC LIMIT 1;
+
+
+    CALL add_composition('Unreleased Demo', 'https://music.example', '00:02:15');
+
+
+
+
+    CALL add_band_members(p_beatles, m_john, 'Vocals');
+    CALL add_band_members(p_beatles, m_john, 'Guitar');
+    CALL add_band_members(p_beatles, m_paul, 'Bass');
+    CALL add_band_members(p_daft, m_thomas, 'Synthesizer');
+    CALL add_band_members(p_daft, m_guy, 'Synthesizer');
+
+
+    CALL add_album_to_performer(a_abbey, p_beatles);
+    CALL add_album_to_performer(a_letitbe, p_beatles);
+    CALL add_album_to_performer(a_discovery, p_daft);
+    CALL add_album_to_performer(a_ram, p_daft);
+    CALL add_album_to_performer(a_hurry, p_m83);
+
+
+    CALL link_composition_album(c_come, a_abbey);
+    CALL link_composition_album(c_hey, a_letitbe);
+    CALL link_composition_album(c_around, a_discovery);
+    CALL link_composition_album(c_getlucky, a_ram);
+    CALL link_composition_album(c_getlucky, a_discovery); 
+    CALL link_composition_album(c_midnight, a_hurry);
+
+
+    CALL apply_genre(c_come, 'Rock');
+    CALL apply_genre(c_hey, 'Pop Rock');
+    CALL apply_genre(c_getlucky, 'Electronic');
+    CALL apply_genre(c_getlucky, 'EDM');
+    CALL apply_genre(c_around, 'Electronic');
+    CALL apply_genre(c_midnight, 'Synthpop');
+
+
+    CALL add_album_to_label(a_abbey, 'Apple Records');
+    CALL add_album_to_label(a_letitbe, 'Apple Records');
+    CALL add_album_to_label(a_ram, 'Columbia Records');
+    CALL add_album_to_label(a_discovery, 'Columbia Records');
+    CALL add_album_to_label(a_hurry, 'Mute Records');
+
+
+    INSERT INTO rating (composition_id, author, mark) VALUES
+
+        (c_come, 'AngryCritic', 2),
+        (c_hey, 'AngryCritic', 1),
+        (c_around, 'AngryCritic', 2),
+        (c_getlucky, 'AngryCritic', 5),
+        (c_around, 'StrictReviewer', 1),
+        (c_midnight, 'StrictReviewer', 2),
+        (c_come, 'StrictReviewer', 5),
+        (c_come, 'MusicFan', 5),
+        (c_getlucky, 'MusicFan', 5),
+        (c_midnight, 'MusicFan', 5);
+
+END
+$$;
